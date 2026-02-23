@@ -1,0 +1,100 @@
+﻿English,Chinese,Pinyin,Category
+Hello,你好,Nǐ hǎo,Greetings
+Good morning,早上好,Zǎoshang hǎo,Greetings
+Good evening,晚上好,Wǎnshàng hǎo,Greetings
+Goodbye,再见,Zàijiàn,Greetings
+Thank you,谢谢,Xièxiè,Social
+You're welcome,不客气,Bù kèqì,Social
+Sorry / Excuse me,不好意思,Bù hǎoyìsi,Social
+My name is...,我叫...,Wǒ jiào...,Social
+Nice to meet you,很高兴认识你,Hěn gāoxìng rènshí nǐ,Social
+How are you?,你好吗？,Nǐ hǎo ma?,Social
+I'm fine,我很好,Wǒ hěn hǎo,Social
+And you?,你呢？,Nǐ ne?,Social
+Yes,是的,Shì de,Social
+No,不是 / 不,Bù shì / Bù,Social
+Maybe,可能,Kěnéng,Social
+Please,请,Qǐng,Social
+I understand,我明白了,Wǒ míngbáile,Social
+I don't understand,我不明白,Wǒ bù míngbái,Social
+Do you speak English?,你会说英语吗？,Nǐ huì shuō Yīngyǔ ma?,Communication
+Could you speak slower?,请说慢一点？,Qǐng shuō màn yīdiǎn?,Communication
+Please write it down,请写下来,Qǐng xiě xiàlái,Communication
+How do you say... in Chinese?,...用中文怎么说？,...yòng Zhōngwén zěnme shuō?,Communication
+Wait a moment,等一下,Děng yīxià,Social
+Where is the bathroom?,洗手间在哪里？,Xǐshǒujiān zài nǎlǐ?,Survival
+Where is the subway station?,地铁站在哪里？,Dìtiě zhàn zài nǎlǐ?,Transport
+I want to go to...,我想去...,Wǒ xiǎng qù...,Transport
+Taxi!,出租车！,Chūzū chē!,Transport
+Turn left,左转,Zuǒ zhuǎn,Directions
+Turn right,右转,Yòu zhuǎn,Directions
+Go straight,直走,Zhí zǒu,Directions
+Stop here,停在这里,Tíng zài zhèlǐ,Transport
+Is it far?,远吗？,Yuǎn ma?,Directions
+Near,近,Jìn,Directions
+Map,地图,Dìtú,Directions
+Train station,火车站,Huǒchē zhàn,Transport
+Airport,机场,Jīchǎng,Transport
+Hotel,酒店,Jiǔdiàn,Survival
+I'm hungry,我饿了,Wǒ èle,Food
+I want to eat...,我想吃...,Wǒ xiǎng chī...,Food
+"Menu, please",请给我菜单,Qǐng gěi wǒ càidān,Food
+I am vegetarian,我吃素,Wǒ chī sù,Food
+Water,水,Shuǐ,Food
+Tea,茶,Chá,Food
+"Check, please",买单,Mǎidān,Food
+Delicious,好吃,Hǎochī,Food
+How much is this?,这个多少钱？,Zhège duōshǎo qián?,Shopping
+Too expensive,太贵了,Tài guìle,Shopping
+Can it be cheaper?,可以便宜一点吗？,Kěyǐ piányí yīdiǎn ma?,Shopping
+I'll take it,我要了,Wǒ yàole,Shopping
+Cash,现金,Xiànjīn,Shopping
+Alipay / WeChat Pay,支付宝 / 微信支付,Zhīfùbǎo / Wēixìn zhīfù,Shopping
+I'm just looking,我只是看看,Wǒ zhǐshì kàn kàn,Shopping
+Is there a discount?,打折吗？,Dǎzhé ma?,Shopping
+Help!,救命！,Jiùmìng!,Emergency
+I need a doctor,我需要看医生,Wǒ xūyào kàn yīshēng,Emergency
+Police,警察,Jǐngchá,Emergency
+I lost my passport,我丢了护照,Wǒ diūle hùzhào,Emergency
+Hospital,医院,Yīyuàn,Emergency
+I'm sick,我生病了,Wǒ shēngbìngle,Emergency
+Pharmacy,药店,Yàodiàn,Emergency
+Allergic to...,对...过敏,Duì... guòmǐn,Emergency
+Zero,零,Líng,Numbers
+One,一,Yī,Numbers
+Two,二 / 两,Èr / Liǎng,Numbers
+Three,三,Sān,Numbers
+Four,四,Sì,Numbers
+Five,五,Wǔ,Numbers
+Six,六,Liù,Numbers
+Seven,七,Qī,Numbers
+Eight,八,Bā,Numbers
+Nine,九,Jiǔ,Numbers
+Ten,十,Shí,Numbers
+Hundred,百,Bǎi,Numbers
+Thousand,千,Qiān,Numbers
+Now,现在,Xiànzài,Time
+Today,今天,Jīntiān,Time
+Tomorrow,明天,Míngtiān,Time
+Yesterday,昨天,Zuótiān,Time
+What time is it?,几点了？,Jǐ diǎnle?,Time
+Good,好,Hǎo,General
+Bad,不好,Bù hǎo,General
+Very,很,Hěn,General
+Extremely,非常,Fēicháng,General
+Look!,看！,Kàn!,General
+Listen,听,Tīng,General
+Come on! / Go!,加油！,Jiāyóu!,Social
+No problem,没问题,Méi wèntí,Social
+Of course,当然,Dāngrán,Social
+Maybe,也许,Yěxǔ,General
+Really?,真的吗？,Zhēnde ma?,Social
+What?,什么？,Shénme?,General
+Who?,谁？,Shéi?,General
+Why?,为什么？,Wèishénme?,General
+When?,什么时候？,Shénme shíhòu?,General
+How?,怎么？,Zěnme?,General
+Beautiful,漂亮,Piàoliang,General
+Friend,朋友,Péngyǒu,Social
+Home,家,Jiā,Social
+I love you,我爱你,Wǒ ài nǐ,Social
