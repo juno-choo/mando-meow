@@ -579,7 +579,7 @@
   right: 6px;
   height: 44px;
   transform: translateY(-50%);
-  background: var(--red-light);
+  background: transparent;
   border-radius: 8px;
   border: 1.5px solid var(--red);
   pointer-events: none;
