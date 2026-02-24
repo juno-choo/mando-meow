@@ -1,6 +1,7 @@
 export default function CategoryFilter({ categories, selected, onChange }) {
   return (
-    <div className="category-filter">
+    <nav className="category-sidebar">
+      <p className="sidebar-label">Category</p>
       <button
         className={selected === null ? 'active' : ''}
         onClick={() => onChange(null)}
@@ -16,6 +17,6 @@ export default function CategoryFilter({ categories, selected, onChange }) {
           {cat}
         </button>
       ))}
-    </div>
+    </nav>
   )
 }

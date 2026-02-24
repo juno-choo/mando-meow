@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .env
 pipeline/audio_files/
+pipeline/.venv/
 
 # Editor directories and files
 .vscode/*
