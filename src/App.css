@@ -50,6 +50,28 @@
   border-color: var(--red);
 }
 
+@media (max-width: 480px) {
+  #root {
+    padding: 1rem 0.75rem;
+  }
+
+  .app header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .app header h1 {
+    font-size: 1.5rem;
+  }
+
+  .app header nav button {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+  }
+}
+
 /* ── Two-column layout ── */
 .layout {
   display: grid;
@@ -58,9 +80,10 @@
   align-items: start;
 }
 
-@media (max-width: 540px) {
+@media (max-width: 768px) {
   .layout {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 
@@ -106,6 +129,33 @@
   color: white;
   border-color: var(--red-dark);
   font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .category-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    position: static;
+    gap: 0.4rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .category-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-label {
+    display: none;
+  }
+
+  .category-sidebar button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    width: auto;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+  }
 }
 
 /* ── Flashcard ── */
@@ -249,12 +299,20 @@
   color: var(--red);
 }
 
+@media (max-width: 768px) {
+  .nav-btns button {
+    padding: 0.6rem 1.4rem;
+    min-height: 44px;
+  }
+}
+
 /* ── Manual input form ── */
 .manual-input {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   max-width: 460px;
+  width: 100%;
 }
 
 .manual-input h3 {
