@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import Flashcard from './components/Flashcard'
 import CategoryFilter from './components/CategoryFilter'
 import ManualInput from './components/ManualInput'
+import BirthdayGate from './components/BirthdayGate'
 import './App.css'
 
 function deriveCats(data) {
@@ -24,6 +25,8 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState('flashcard')
+  const [authenticated, setAuthenticated] = useState(false)
+  const [showGate, setShowGate] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -80,7 +83,16 @@ export default function App() {
           <button className={view === 'flashcard' ? 'active' : ''} onClick={() => setView('flashcard')}>
             Flashcards
           </button>
-          <button className={view === 'log' ? 'active' : ''} onClick={() => setView('log')}>
+          <button
+            className={view === 'log' ? 'active' : ''}
+            onClick={() => {
+              if (authenticated) {
+                setView('log')
+              } else {
+                setShowGate(true)
+              }
+            }}
+          >
             + Log Phrase
           </button>
         </nav>
@@ -115,9 +127,22 @@ export default function App() {
             </>
           )}
 
-          {view === 'log' && <ManualInput onAdded={handlePhraseAdded} existingCategories={categories} />}
+          {view === 'log' && authenticated && (
+            <ManualInput onAdded={handlePhraseAdded} existingCategories={categories} />
+          )}
         </main>
       </div>
+
+      {showGate && (
+        <BirthdayGate
+          onVerified={() => {
+            setAuthenticated(true)
+            setShowGate(false)
+            setView('log')
+          }}
+          onDismiss={() => setShowGate(false)}
+        />
+      )}
     </div>
   )
 }

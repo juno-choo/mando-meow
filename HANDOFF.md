@@ -1,23 +1,25 @@
 # MandoMeow — Project Handoff
 
-**Date:** 2026-02-23
-**Status:** MVP complete, not yet pushed to GitHub
+**Date:** 2026-02-24
+**Status:** MVP complete, mobile-responsive, birthday gate auth added (uncommitted)
 
 ---
 
 ## How to Pick Up
 
-These are the immediate next steps in priority order:
+1. **Add your `.env` file** — The `.env` file is gitignored. Recreate it at `/Users/juno/mando-meow/.env`:
+   ```
+   VITE_SUPABASE_URL=https://eqfovlekxspxtbfqjydu.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon key>
+   SUPABASE_SERVICE_ROLE_KEY=<service role key>
+   ```
+   Find these in the Supabase dashboard under Project Settings > API.
 
-1. **Create the GitHub repo** — Go to github.com, sign in as `juno-choo`, and create a new public (or private) repo named `mando-meow`. Do not initialize it with a README. Then run `git push -u origin main` from the project root.
-
-2. **Add your `.env` file** — The `.env` file is gitignored and will not be in the repo. You need to recreate it at `/Users/juno/mando-meow/.env` with the three keys listed in the Environment section below before running anything.
-
-3. **Run the app locally** — Open two terminals:
+2. **Run the app locally** — Open two terminals:
    - Terminal 1: `npm run dev` (Vite dev server on port 5173)
    - Terminal 2: `pipeline/.venv/bin/python pipeline/tts_server.py` (TTS server on port 8000)
 
-4. **Verify it works** — Open `http://localhost:5173`, browse the 99 pre-built phrases, try flipping cards, check that audio plays, and log a new phrase via the "Log Phrase" button.
+3. **Verify it works** — Open `http://localhost:5173`, browse the 99 pre-built phrases, flip cards, confirm audio plays. Click "Log Phrase" — a birthday gate modal should appear. Enter April 17, 1997 to unlock phrase logging.
 
 ---
 
@@ -33,6 +35,7 @@ MandoMeow is a personal single-user web app for practicing conversational Mandar
 
 **Supabase project:** `mandomeow` under org `juno-choo's Org`
 **Supabase URL:** `https://eqfovlekxspxtbfqjydu.supabase.co`
+**GitHub:** `https://github.com/juno-choo/mando-meow` (live, on `main`)
 
 ---
 
@@ -44,11 +47,48 @@ A full flashcard app with three main views:
 
 - **Flashcard view** — Cards show English text on the front. Tapping flips the card to reveal Chinese characters, Pinyin, and auto-plays audio from Supabase Storage. If no audio file exists, it falls back to the browser's Web Speech API using the `zh-CN` voice. Prev/next navigation moves through filtered cards.
 
-- **Category sidebar** — A vertical left-panel nav listing all categories in alphabetical order. Clicking a category filters the flashcard deck. Both pre-built (`phrases` table) and user-logged (`learned_phrases` table) categories appear here. User-logged phrases that skipped the category field appear under `My Phrases`.
+- **Category filter** — On desktop: a vertical left-panel nav. On mobile (≤768px): a horizontal scrolling pill strip above the card. Lists all categories from both tables alphabetically. Clicking a category filters the flashcard deck. User-logged phrases without a category appear under `My Phrases`.
 
-- **Log Phrase view** — A form where users can add new phrases. Fields: Chinese (required), English (optional), Pinyin (optional), Category dropdown (optional, defaults to `My Phrases`). If optional fields are left blank, a confirmation bubble prompts the user before saving. On save, the phrase is inserted into `learned_phrases` and a request is sent to the local TTS server to generate audio.
+- **Log Phrase view** — Gated behind birthday verification (see below). A form where users can add new phrases. Fields: Chinese (required), English (optional), Pinyin (optional), Category dropdown (optional, defaults to `My Phrases`). If optional fields are left blank, a confirmation bubble prompts the user before saving. On save, the phrase is inserted into `learned_phrases` and a request is sent to the local TTS server to generate audio.
 
-Both database tables are fetched on load and merged into a single flashcard deck.
+Both database tables are fetched on load and merged into a single flashcard deck in `src/App.jsx`.
+
+### Birthday Gate (New — Uncommitted)
+
+A client-side identity verification gate that prevents anonymous users from logging phrases. This is a lightweight "security by obscurity" measure — not real auth, but enough to stop casual drive-by writes.
+
+**How it works:**
+- Clicking "Log Phrase" while unauthenticated shows a cute modal popup (`src/components/BirthdayGate.jsx`) with three scroll-wheel date pickers (month, day, year)
+- Pickers default to today's date so the correct answer isn't pre-filled
+- The correct birthday is hardcoded: **April 17, 1997** (`BirthdayGate.jsx:65`)
+- Correct entry → `authenticated` state set in `App.jsx:28`, user goes to the log form. Auth persists for the session (resets on page refresh)
+- Wrong entry → modal shakes with a playful error message; user can retry or dismiss
+- Dismissing (backdrop click or "Just browsing~" button) returns to flashcard view with no log access
+
+**Key implementation details:**
+- `ScrollPicker` is an internal component in `BirthdayGate.jsx:13-53` — uses scroll-snap CSS + a debounced scroll handler (80ms) to detect which item the user scrolled to
+- Each picker has spacer divs (2× item height) at top/bottom so the first and last items can align with the center highlight
+- Auth state lives in `App.jsx` as `useState(false)` — no persistence across page loads (intentional)
+- Styles are in `src/App.css` (search for "Birthday Gate") — includes overlay blur, pop-in animation, shake animation for wrong answers, and mobile breakpoint at 480px
+
+**Files changed:**
+- `src/components/BirthdayGate.jsx` — **new file**, the gate modal + scroll pickers
+- `src/App.jsx:6` — import BirthdayGate
+- `src/App.jsx:28-29` — `authenticated` and `showGate` state
+- `src/App.jsx:86-97` — "Log Phrase" button conditionally shows gate or navigates
+- `src/App.jsx:130-132` — log view only renders when authenticated
+- `src/App.jsx:136-144` — BirthdayGate modal rendered conditionally
+- `src/App.css:485-640` — all birthday gate styles (overlay, modal, scroll pickers, animations)
+
+### Mobile Responsiveness
+
+All changes are in `src/App.css`:
+
+- Layout breakpoint raised from `540px` to `768px` — phones and small tablets now get the stacked layout
+- Category sidebar converts to a horizontal scrolling pill strip on ≤768px
+- Header stacks vertically on ≤480px to prevent title/nav button collision
+- Minimum touch target of `44px` on nav and category buttons
+- Root padding reduced on small screens; log form stretches to full width
 
 ### Database (Supabase Postgres)
 
@@ -63,7 +103,7 @@ Two tables, both in production:
 - RLS: public SELECT + INSERT (no UPDATE or DELETE)
 - `category` defaults to `'My Phrases'` at the database level
 
-The full schema is in `supabase_setup.sql` in the project root. It was already run once — do not re-run it against the live project without dropping tables first.
+The full schema is in `supabase_setup.sql`. It was already applied — do not re-run it without dropping tables first.
 
 ### Storage (Supabase Storage)
 
@@ -72,28 +112,17 @@ Bucket name: `audio` (public bucket)
 - Pipeline phrases: stored as slugified English, e.g. `hello.mp3`, `thank-you.mp3`
 - User-logged phrases: stored as `learned-{id}.mp3` where `id` is the UUID from `learned_phrases`
 
-All 99 pipeline audio files are already uploaded. The bucket is public, so `audio_path` values in the database are direct URLs.
+All 99 pipeline audio files are already uploaded. The bucket is public; `audio_path` values in the DB are direct public URLs.
 
 ### Content Pipeline (`pipeline/generate_audio.py`)
 
-A one-time batch script that:
-1. Reads `chinese_survival_phrases.csv` (99 phrases, columns: english, chinese, pinyin, category)
-2. Generates MP3s using `edge-tts` with voice `zh-CN-XiaoxiaoNeural`
-3. Uploads each MP3 to the `audio` Supabase Storage bucket
-4. Upserts each row into the `phrases` table
-
-This was already run successfully. All 99 phrases have audio. You would only re-run this if you rebuilt the pipeline phrases from scratch.
+A one-time batch script. Already run successfully — all 99 phrases have audio. Only re-run if rebuilding pipeline phrases from scratch. It reads `chinese_survival_phrases.csv`, generates MP3s via edge-tts (`zh-CN-XiaoxiaoNeural`), uploads to Supabase Storage, and upserts into `phrases`.
 
 ### TTS Server (`pipeline/tts_server.py`)
 
-A local FastAPI server (port 8000) for generating audio for user-logged phrases. When a user submits the Log Phrase form, the frontend POSTs to this server with the phrase ID and Chinese text. The server:
-1. Generates an MP3 via edge-tts
-2. Uploads it to Supabase Storage as `learned-{id}.mp3`
-3. Updates the `audio_path` column in `learned_phrases`
+A local FastAPI server (port 8000) for generating audio for user-logged phrases. When the Log Phrase form is submitted, the frontend POSTs `{ id, chinese }` to this server. It generates an MP3, uploads it as `learned-{id}.mp3`, and updates `audio_path` in `learned_phrases`. Requires `SUPABASE_SERVICE_ROLE_KEY`. CORS is configured for `localhost:5173` and `localhost:5174`.
 
-It requires the `SUPABASE_SERVICE_ROLE_KEY` env var (not the anon key) to write to Storage. CORS is configured for `localhost:5173` and `localhost:5174`.
-
-If the server is not running when a phrase is logged, the phrase still saves to the database — audio just falls back to the browser's Web Speech API.
+If not running when a phrase is logged, the phrase still saves — audio falls back to Web Speech API.
 
 ---
 
@@ -101,24 +130,26 @@ If the server is not running when a phrase is logged, the phrase still saves to 
 
 | File | Purpose |
 |------|---------|
-| `src/App.jsx` | Root component — fetches both tables, merges data, handles view routing |
+| `src/App.jsx` | Root component — fetches both tables, merges data, handles view routing, auth state |
 | `src/components/Flashcard.jsx` | Flip card UI — Supabase audio playback + Web Speech API fallback |
-| `src/components/CategoryFilter.jsx` | Left sidebar — category list and filter logic |
+| `src/components/CategoryFilter.jsx` | Category filter — vertical sidebar on desktop, horizontal scroll strip on mobile |
 | `src/components/ManualInput.jsx` | Log phrase form — blank-field confirmation bubble, category dropdown |
+| `src/components/BirthdayGate.jsx` | Birthday verification modal — scroll pickers, shake animation on wrong answer |
 | `src/lib/supabase.js` | Supabase client — reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` |
-| `src/App.css` | All component styles and layout |
+| `src/App.css` | All component styles, layout, responsive breakpoints, birthday gate styles |
 | `src/index.css` | CSS custom properties (color palette, font stack) and base resets |
 | `pipeline/generate_audio.py` | Batch audio pipeline for the 99 pre-built phrases |
 | `pipeline/tts_server.py` | Live TTS FastAPI server for user-logged phrases |
 | `pipeline/requirements.txt` | Python deps: edge-tts, supabase, fastapi, uvicorn, python-dotenv |
 | `supabase_setup.sql` | Full SQL schema — already applied to production, keep for reference |
 | `chinese_survival_phrases.csv` | Source CSV — 99 phrases, 4 columns |
+| `CLAUDE.md` | Guidance for Claude Code — commands, env, architecture notes |
 
 ---
 
 ## Environment
 
-The `.env` file lives at the project root and is gitignored. It must contain:
+The `.env` file at the project root is gitignored. It must contain:
 
 ```
 VITE_SUPABASE_URL=https://eqfovlekxspxtbfqjydu.supabase.co
@@ -126,12 +157,10 @@ VITE_SUPABASE_ANON_KEY=<anon key>
 SUPABASE_SERVICE_ROLE_KEY=<service role key>
 ```
 
-- `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are used by the React frontend (Vite exposes `VITE_` prefixed vars to the browser).
-- `SUPABASE_SERVICE_ROLE_KEY` is used only by the Python TTS server — it never touches the frontend.
+- `VITE_` vars are exposed to the browser by Vite.
+- `SUPABASE_SERVICE_ROLE_KEY` is used only by the Python TTS server — it must never reach the frontend.
 
-Find these keys in the Supabase dashboard under Project Settings > API.
-
-**Python venv:** `pipeline/.venv/` (gitignored). If you need to recreate it:
+**Python venv:** `pipeline/.venv/` (gitignored). To recreate:
 ```
 python3 -m venv pipeline/.venv
 pipeline/.venv/bin/pip install -r pipeline/requirements.txt
@@ -141,39 +170,37 @@ pipeline/.venv/bin/pip install -r pipeline/requirements.txt
 
 ## UI Theme
 
-- **Colors:** Chinese red (`#C9151E`), warm cream (`#FDF6EC`), gold (`#C9963A`) — all defined as CSS custom properties in `src/index.css`
-- **Fonts:** Playfair Display (headings and card English text), Noto Serif SC (Chinese characters on card back), Inter (body and UI) — loaded via Google Fonts in `index.html`
+- **Colors:** Chinese red (`#C9151E`), warm cream (`#FDF6EC`), gold (`#C9963A`) — CSS custom properties in `src/index.css`
+- **Fonts:** Playfair Display (headings, card English), Noto Serif SC (Chinese characters), Inter (body/UI) — loaded via Google Fonts in `index.html`
 - **Flashcard back:** Deep red gradient background with white Chinese text and Pinyin
+- **Birthday gate:** White modal with pop-in animation, cream-colored scroll pickers with red highlight band, shake animation on wrong answer
 
 ---
 
 ## Git State
 
-- Two commits on `main`
-- Remote origin is set to `https://github.com/juno-choo/mando-meow.git`
-- The GitHub repo does not exist yet — it needs to be created manually on GitHub before pushing
+- Four commits on `main`, pushed to `https://github.com/juno-choo/mando-meow`
+- Latest commit: `98922c8` — mobile responsiveness + CLAUDE.md
+- **Uncommitted changes:** Birthday gate feature (new `BirthdayGate.jsx`, modified `App.jsx` and `App.css`, updated `HANDOFF.md`)
 
 ---
 
 ## Known Limitations and Future Work
 
-**1. GitHub repo not created yet**
-The remote is configured but the repo doesn't exist on GitHub. Create it at github.com/juno-choo/mando-meow (empty, no README), then push.
+**1. Birthday gate is client-side only**
+The birthday check is a UX gate, not real security. The correct date is hardcoded in the JS bundle. The Supabase `learned_phrases` table still has public INSERT RLS — anyone with the anon key can write directly via the API. For real multi-user auth: Supabase Auth + `user_id` column + `auth.uid()` RLS policies.
 
-**2. No authentication**
-The app has no auth. All `phrases` data is publicly readable. `learned_phrases` is publicly readable and insertable by anyone with the URL. This was a deliberate MVP decision for a personal-use app. If multi-user support becomes necessary, the path is: Supabase Auth + `user_id` UUID column on `learned_phrases` + scoped RLS policies that check `auth.uid()`.
+**2. TTS server is local-only**
+Not deployed. If the app is hosted (e.g. Vercel), user-logged phrases will always fall back to Web Speech API. Fix: Supabase Edge Function or small hosted API wrapping edge-tts.
 
-**3. TTS server is local-only**
-The TTS server runs on localhost and is not deployed anywhere. If the app is ever hosted (e.g. on Vercel), user-logged phrases will always fall back to Web Speech API for audio — there's no deployed backend to call. The fix would be a Supabase Edge Function or a small hosted API that wraps edge-tts.
+**3. No delete or edit for learned_phrases**
+Users can log phrases but cannot remove or edit them. No UPDATE/DELETE RLS policies on `learned_phrases`. Would require both RLS policy changes and new UI controls.
 
-**4. No delete or edit for learned_phrases**
-Users can log phrases but cannot remove or edit them from the UI. There are no RLS UPDATE or DELETE policies on `learned_phrases`. Adding them would require also building UI controls.
+**4. No shuffle or progress tracking**
+Navigation is sequential prev/next only. Potential future features: shuffle mode, "mastered" toggle, spaced repetition.
 
-**5. No shuffle or progress tracking**
-Navigation is sequential prev/next only. Potential future features: shuffle mode, a "mastered" toggle, spaced repetition.
-
-**6. Manual input UX behavior**
-The Log Phrase form requires only the Chinese text field. If English, Pinyin, or Category are blank, a confirmation bubble appears listing which fields will be empty. If the user confirms, the phrase saves as-is. Category falls back to `My Phrases` at the DB level if left blank.
+**5. Manual input UX**
+The Log Phrase form requires only the Chinese text field. If English, Pinyin, or Category are blank, a confirmation bubble appears before saving. Category falls back to `My Phrases` at the DB level.
 
 ---
 
@@ -183,7 +210,7 @@ The Log Phrase form requires only the Chinese text field. If English, Pinyin, or
 |-----------|-------|--------|
 | SELECT | `phrases` | Working (99 rows) |
 | SELECT | `learned_phrases` | Working |
-| INSERT | `learned_phrases` | Working |
+| INSERT | `learned_phrases` | Working (gated by birthday check in UI) |
 | UPDATE | `learned_phrases` | No RLS policy — not supported |
 | DELETE | `learned_phrases` | No RLS policy — not supported |
 | Read | Supabase Storage `audio` | Working (public bucket) |
